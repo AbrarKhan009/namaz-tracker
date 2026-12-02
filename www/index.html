@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0e4a47">
+<meta name="content-version" content="1">
 <title>Namaz Tracker</title>
 <style>
 @font-face{font-family:Figtree;font-weight:400;font-display:swap;src:url(fonts/figtree-latin-400-normal.woff2) format('woff2')}
@@ -261,6 +262,7 @@ function vSettings(){
   <div class="actions"><button class="btn" data-copy>Copy backup</button></div>
   <p style="margin:14px 0 8px">To restore, paste a backup here:</p><textarea id="rest" placeholder="Paste backup text"></textarea>
   <div class="actions" style="margin-top:10px"><button class="btn ${confirmRestore?'warn':'ghost'}" data-restore>${confirmRestore?'Tap again to replace all data':'Restore backup'}</button></div></div>
+  ${window.NativeApp?`<div class="card"><h3>App updates</h3><p>${esc(NativeApp.info())}. The app checks for updates by itself every time you open it.</p><button class="btn ghost" data-upd>Check for updates</button></div>`:''}
   <div class="card"><h3>Start over</h3><p>Deletes all history and counts.</p><button class="btn ${confirmReset?'warn':'ghost'}" data-reset>${confirmReset?'Tap again to delete everything':'Reset all data'}</button></div>`}
 const Q=[
  ['Say: My servants who have wronged themselves, do not lose hope in Allah’s mercy. Allah forgives all sins.','Az-Zumar 39:53 (meaning)'],
@@ -350,6 +352,7 @@ document.addEventListener('click',e=>{
     let o;try{o=JSON.parse(txt)}catch(_){toast('That backup text is not valid');return}
     if(!confirmRestore){confirmRestore=true;render();$('rest').value=txt;return}
     S=clean(o);confirmRestore=false;save();render();toast('Backup restored');return}
+  if(d.upd!==undefined){try{NativeApp.checkForUpdates();toast('Checking for updates…')}catch(_){}return}
   if(d.reset!==undefined){if(!confirmReset){confirmReset=true;render();return}S=blank();confirmReset=false;save();render();toast('All data deleted');return}
 });
 document.addEventListener('change',e=>{if(e.target.id==='city'){S.city=e.target.value;save();render();toast('Prayer times: '+getLoc().n)}});
