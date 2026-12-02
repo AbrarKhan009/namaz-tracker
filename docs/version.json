@@ -1,10 +1,10 @@
 {
-  "apkVersionCode": 3,
-  "apkVersionName": "1.2",
+  "apkVersionCode": 4,
+  "apkVersionName": "1.3",
   "apkUrl": "https://abrarkhan009.github.io/namaz-tracker/download/NamazTracker.apk",
   "minApkVersionCode": 3,
   "contentVersion": 1,
   "contentUrl": "https://abrarkhan009.github.io/namaz-tracker/app/index.html",
   "contentSha256": "9ff7196596257fcde56f485e266735309ab656e1a2601e3b4e2de80ca58a0ad1",
-  "notes": "Automatic updates, download page"
+  "notes": "The update message now appears every time you open the app"
 }

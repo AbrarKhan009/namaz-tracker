@@ -53,7 +53,8 @@ import java.util.regex.Pattern;
  *  - newer APK      -> dialog with "Download update" / "Later"
  *  - newer content  -> download, validate (size, SHA-256, version marker),
  *                      then dialog with "Update now" / "Later"
- * "Later" hides the dialog until the next time the app is opened.
+ * Every time the app is opened or brought back to the screen, a known update
+ * is shown again right away (no network needed); "Later" only hides it until then.
  */
 public class MainActivity extends AppCompatActivity {
     static final String BASE_URL = "https://localhost/";
@@ -105,7 +106,25 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        maybeCheck(false);
+        dismissedKey = null;          // every open counts as a new open
+        showKnownUpdate();            // show a known update immediately
+        maybeCheck(false);            // refresh from the network (max every 5 min)
+    }
+
+    /** Shows an update we already know about, without going online. */
+    void showKnownUpdate() {
+        if (dialog != null && dialog.isShowing()) return;
+        int apkCode = prefs.getInt("knownApkCode", 0);
+        String apkUrl = prefs.getString("knownApkUrl", "");
+        if (apkCode > apkVersionCode() && apkUrl.startsWith(SITE)) {
+            showApkDialog("apk:" + apkCode, prefs.getString("knownApkName", ""),
+                    prefs.getString("knownNotes", ""), apkUrl);
+            return;
+        }
+        int pv = prefs.getInt("pendingVer", 0);
+        if (pv > currentContent && valid(readFile(new File(contentDir(), "pending.html")), pv)) {
+            showContentDialog("content:" + pv, pv, prefs.getString("knownNotes", ""));
+        }
     }
 
     @Override
@@ -208,6 +227,9 @@ public class MainActivity extends AppCompatActivity {
         int apkCode = j.optInt("apkVersionCode", 0);
         String apkUrl = j.optString("apkUrl", "");
         if (apkCode > apkVersionCode() && apkUrl.startsWith(SITE)) {
+            prefs.edit().putInt("knownApkCode", apkCode).putString("knownApkUrl", apkUrl)
+                    .putString("knownApkName", j.optString("apkVersionName", ""))
+                    .putString("knownNotes", notes).apply();
             String key = "apk:" + apkCode;
             if (manual || !key.equals(dismissedKey)) {
                 String name = j.optString("apkVersionName", "");
@@ -233,6 +255,7 @@ public class MainActivity extends AppCompatActivity {
                 if (!tmp.renameTo(pending)) throw new IOException("rename failed");
                 prefs.edit().putInt("pendingVer", cv).apply();
             }
+            prefs.edit().putString("knownNotes", notes).apply();
             String key = "content:" + cv;
             if (manual || !key.equals(dismissedKey)) ui.post(() -> showContentDialog(key, cv, notes));
             return null;
@@ -240,8 +263,15 @@ public class MainActivity extends AppCompatActivity {
         return manual ? "You have the latest version." : null;
     }
 
+    boolean sameDialogShowing(String key) {
+        return dialog != null && dialog.isShowing() && key.equals(dialogKey);
+    }
+
+    String dialogKey = null;
+
     void showApkDialog(String key, String name, String notes, String apkUrl) {
-        if (isFinishing()) return;
+        if (isFinishing() || sameDialogShowing(key)) return;
+        dialogKey = key;
         if (dialog != null && dialog.isShowing()) dialog.dismiss();
         String msg = "A new version of Namaz Tracker" + (name.isEmpty() ? "" : " (" + name + ")")
                 + " is available. Please download and install it. Your saved data stays."
@@ -257,7 +287,8 @@ public class MainActivity extends AppCompatActivity {
     }
 
     void showContentDialog(String key, int cv, String notes) {
-        if (isFinishing()) return;
+        if (isFinishing() || sameDialogShowing(key)) return;
+        dialogKey = key;
         if (dialog != null && dialog.isShowing()) dialog.dismiss();
         String msg = "A new update for Namaz Tracker is ready. Tap \"Update now\" to restart the app with it. Your saved data stays."
                 + (notes.isEmpty() ? "" : "\n\nWhat's new: " + notes);
