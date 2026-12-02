@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0e4a47">
-<meta name="content-version" content="1">
+<meta name="content-version" content="2">
 <title>Namaz Tracker</title>
 <style>
 @font-face{font-family:Figtree;font-weight:400;font-display:swap;src:url(fonts/figtree-latin-400-normal.woff2) format('woff2')}
@@ -333,7 +333,7 @@ document.addEventListener('click',e=>{
   if(d.all){act().forEach(p=>{if(st(cur,p.i)==='-')setSt(cur,p.i,'p')});save();render();toast('Unmarked prayers set to prayed');return}
   if(d.day){const n=addDays(cur,+d.day);if(n<=today()){cur=n;render()}return}
   if(d.go){cur=today();render();return}
-  if(d.made){const p=P.find(x=>x.k===d.made);if(pending(p)>0){S.made[p.k]++;save();render();toast(p.n+' qaza recorded — may Allah accept it')}return}
+  if(d.made){const p=act().find(x=>x.k===d.made);if(p&&pending(p)>0){S.made[p.k]++;save();render();toast(p.n+' qaza recorded — may Allah accept it')}return}
   if(d.undo){if(S.made[d.undo]>0){S.made[d.undo]--;save();render()}return}
   if(d.mon){calM+=+d.mon;if(calM<0){calM=11;calY--}if(calM>11){calM=0;calY++}render();return}
   if(d.pick){cur=d.pick;go('today');return}

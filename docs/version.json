@@ -3,8 +3,8 @@
   "apkVersionName": "1.3",
   "apkUrl": "https://abrarkhan009.github.io/namaz-tracker/download/NamazTracker.apk",
   "minApkVersionCode": 3,
-  "contentVersion": 1,
+  "contentVersion": 2,
   "contentUrl": "https://abrarkhan009.github.io/namaz-tracker/app/index.html",
-  "contentSha256": "9ff7196596257fcde56f485e266735309ab656e1a2601e3b4e2de80ca58a0ad1",
-  "notes": "The update message now appears every time you open the app"
+  "contentSha256": "b4a9696fb613d968742ffafd3274c332f7e4355dc5d27b5dd8a0577b02808982",
+  "notes": "Fixed: +1 prayed on the Qaza screen now works"
 }
